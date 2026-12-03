@@ -40,6 +40,14 @@ final class StripModel: ObservableObject {
         selection = items[min(max(current + delta, 0), items.count - 1)].id
     }
 
+    func deleteSelection() {
+        let items = filtered
+        guard let item = selectedItem, let index = items.firstIndex(of: item) else { return }
+        store.delete(item)
+        let remaining = filtered
+        selection = remaining.isEmpty ? nil : remaining[min(index, remaining.count - 1)].id
+    }
+
     func activateSelection() {
         if let selectedItem { onActivate?(selectedItem) }
     }

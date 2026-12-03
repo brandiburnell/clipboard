@@ -24,6 +24,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         monitor.start()
         statusItem = makeStatusItem()
+        Paster.ensureAccessibility()
+        strip.onActivate = { [weak self] item in self?.paste(item) }
         hotKey = HotKey(keyCode: kVK_ANSI_V, modifiers: cmdKey | shiftKey) { [weak self] in
             MainActor.assumeIsolated { self?.strip.toggle() }
         }
@@ -31,6 +33,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func showStrip() {
         strip.toggle()
+    }
+
+    @objc private func clearHistory() {
+        store.clear()
+    }
+
+    private func paste(_ item: ClipItem) {
+        Paster.copy(item, store: store)
+        monitor.skipCurrentChange()
+        store.bump(item)
+        let target = strip.previousApp
+        strip.hide()
+        target?.activate()
+        // Give the target app a moment to become key again before it receives ⌘V.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            MainActor.assumeIsolated { Paster.sendPasteKeystroke() }
+        }
     }
 
     private func makeStatusItem() -> NSStatusItem {
@@ -41,6 +60,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         show.keyEquivalentModifierMask = [.command, .shift]
         show.target = self
         menu.addItem(show)
+        let clear = NSMenuItem(title: "Clear History", action: #selector(clearHistory), keyEquivalent: "")
+        clear.target = self
+        menu.addItem(clear)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Clipboard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         item.menu = menu

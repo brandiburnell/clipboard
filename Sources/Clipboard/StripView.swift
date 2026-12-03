@@ -42,7 +42,9 @@ struct StripView: View {
                         ForEach(items) { item in
                             ClipCard(item: item, image: model.store.image(for: item), isSelected: item.id == selected)
                                 .id(item.id)
-                                .onTapGesture { model.selection = item.id }
+                                // Simultaneous so the first click selects without waiting out the double-click interval.
+                                .onTapGesture(count: 2) { model.activateSelection() }
+                                .simultaneousGesture(TapGesture().onEnded { model.selection = item.id })
                         }
                     }
                     .padding(.vertical, 3)
