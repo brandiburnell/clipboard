@@ -12,7 +12,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var strip = StripController(store: store)
     private var statusItem: NSStatusItem?
     private var hotKey: HotKey?
-    private let copySound = NSSound(named: "Pop")
+    // Private system sound, so it can vanish in an OS update; Tink is the public fallback.
+    private let copySound = NSSound(contentsOfFile: "/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/dock/poof item off dock.aif", byReference: true)
+        ?? NSSound(named: "Tink")
     private var soundOn: Bool {
         get { UserDefaults.standard.object(forKey: "playCopySound") as? Bool ?? true }
         set { UserDefaults.standard.set(newValue, forKey: "playCopySound") }
