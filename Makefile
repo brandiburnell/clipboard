@@ -19,6 +19,8 @@ bundle: build
 
 run: bundle
 	pkill -x Clipboard || true
+	@# open fails with -600 if the old instance hasn't finished quitting yet.
+	@while pgrep -x Clipboard >/dev/null; do sleep 0.1; done
 	open $(APP)
 
 clean:
