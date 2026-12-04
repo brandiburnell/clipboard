@@ -12,6 +12,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private lazy var strip = StripController(store: store)
     private var statusItem: NSStatusItem?
     private var hotKey: HotKey?
+    private let copySound = NSSound(named: "Pop")
+    private var soundOn: Bool {
+        get { UserDefaults.standard.object(forKey: "playCopySound") as? Bool ?? true }
+        set { UserDefaults.standard.set(newValue, forKey: "playCopySound") }
+    }
 
     static func main() {
         let app = NSApplication.shared
@@ -26,7 +31,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = makeStatusItem()
         Paster.ensureAccessibility()
         strip.onActivate = { [weak self] item in self?.paste(item) }
-        strip.onCopy = { [weak self] item in self?.copy(item) }
+        strip.onCopy = { [weak self] item in
+            self?.copy(item)
+            self?.playCopySound()
+        }
+        monitor.onRecord = { [weak self] in self?.playCopySound() }
         hotKey = HotKey(keyCode: kVK_ANSI_V, modifiers: cmdKey | shiftKey) { [weak self] in
             MainActor.assumeIsolated { self?.strip.toggle() }
         }
@@ -38,6 +47,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func clearHistory() {
         store.clear()
+    }
+
+    @objc private func toggleSound(_ sender: NSMenuItem) {
+        soundOn.toggle()
+        sender.state = soundOn ? .on : .off
+    }
+
+    private func playCopySound() {
+        guard soundOn, let copySound else { return }
+        copySound.stop()
+        copySound.play()
     }
 
     private func copy(_ item: ClipItem) {
@@ -67,6 +87,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let clear = NSMenuItem(title: "Clear History", action: #selector(clearHistory), keyEquivalent: "")
         clear.target = self
         menu.addItem(clear)
+        let sound = NSMenuItem(title: "Play Sound on Copy", action: #selector(toggleSound), keyEquivalent: "")
+        sound.target = self
+        sound.state = soundOn ? .on : .off
+        menu.addItem(sound)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Clipboard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         item.menu = menu

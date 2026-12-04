@@ -7,6 +7,7 @@ final class ClipboardMonitor {
     private let pasteboard = NSPasteboard.general
     private var lastChangeCount: Int
     private var timer: Timer?
+    var onRecord: (() -> Void)?
 
     // Markers password managers set so their copies stay out of history (nspasteboard.org).
     private static let ignoredTypes: Set<String> = [
@@ -54,7 +55,10 @@ final class ClipboardMonitor {
             store.add(makeItem(.text, text: string))
         } else if let png = pngData(), let file = store.saveImage(png) {
             store.add(makeItem(.image, imageFile: file))
+        } else {
+            return
         }
+        onRecord?()
     }
 
     private func pngData() -> Data? {
