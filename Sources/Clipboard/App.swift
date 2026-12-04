@@ -26,6 +26,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         statusItem = makeStatusItem()
         Paster.ensureAccessibility()
         strip.onActivate = { [weak self] item in self?.paste(item) }
+        strip.onCopy = { [weak self] item in self?.copy(item) }
         hotKey = HotKey(keyCode: kVK_ANSI_V, modifiers: cmdKey | shiftKey) { [weak self] in
             MainActor.assumeIsolated { self?.strip.toggle() }
         }
@@ -39,13 +40,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         store.clear()
     }
 
-    private func paste(_ item: ClipItem) {
+    private func copy(_ item: ClipItem) {
         Paster.copy(item, store: store)
         monitor.skipCurrentChange()
         store.bump(item)
-        let target = strip.previousApp
         strip.hide()
-        target?.activate()
+    }
+
+    private func paste(_ item: ClipItem) {
+        copy(item)
+        strip.previousApp?.activate()
         // Give the target app a moment to become key again before it receives ⌘V.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             MainActor.assumeIsolated { Paster.sendPasteKeystroke() }

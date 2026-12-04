@@ -10,6 +10,7 @@ final class StripController {
         get { model.onActivate }
         set { model.onActivate = newValue }
     }
+    var onCopy: ((ClipItem) -> Void)?
 
     private lazy var panel = StripPanel(rootView: StripView(model: model))
     private var isShown = false
@@ -99,6 +100,7 @@ final class StripController {
     private func handleKey(_ keyCode: Int, command: Bool) -> Bool {
         switch keyCode {
         case kVK_Delete where command: model.deleteSelection()
+        case kVK_ANSI_C where command: if let item = model.selectedItem { onCopy?(item) }
         case kVK_LeftArrow: model.moveSelection(by: -1)
         case kVK_RightArrow: model.moveSelection(by: 1)
         case kVK_Escape: hide()
