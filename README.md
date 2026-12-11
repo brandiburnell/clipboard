@@ -33,15 +33,29 @@ Run the Terminal command again, or repeat the browser steps. Each release is a n
 - History is kept in `~/Library/Application Support/Clipboard`, unencrypted. Copies that password managers mark as concealed are never saved.
 - "Open at Login" and "Clear History" are in the menu bar icon's menu.
 
-## Build & run
+## Build from source
 
-```sh
-make run
-```
+1. Install Apple's Command Line Tools if you don't have them (`xcode-select -p` prints a path if you do). This opens an installer; it takes a few minutes:
 
-To keep it running like a normal app, `make install` builds it, puts it in /Applications and opens it. The first launch from there turns on Open at Login.
+   ```sh
+   xcode-select --install
+   ```
 
-Requires the Xcode Command Line Tools. On first launch macOS asks for Accessibility permission, which Clipboard needs to paste into other apps.
+2. Clone the repo and install:
+
+   ```sh
+   git clone git@github.com:brandiburnell/clipboard.git
+   cd clipboard
+   make install
+   ```
+
+   `make install` builds Clipboard, puts it in /Applications and opens it. The first launch from there turns on Open at Login. To update later, `git pull` and run `make install` again.
+
+3. Turn Clipboard on when macOS asks for Accessibility access. It needs it to paste into other apps.
+
+Without the certificate below, every build is a new app to macOS, so it asks for Accessibility again after each `make install`.
+
+While working on the code, `make run` builds and opens the app from `build/` instead, without installing it.
 
 ## Code-signing certificate (one time)
 
@@ -49,6 +63,6 @@ macOS (TCC) ties the Accessibility grant to the app's code signature. Without a 
 
 1. Open Keychain Access → Certificate Assistant → Create a Certificate…
 2. Name: `Clipboard Dev`, Identity Type: Self-Signed Root, Certificate Type: Code Signing.
-3. Create it, then `make run`.
+3. Create it, then `make install`.
 
 If the grant gets stuck, remove Clipboard from System Settings → Privacy & Security → Accessibility and re-add it.
