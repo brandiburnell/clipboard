@@ -1,5 +1,7 @@
 # clipboard
 
+<img src="Resources/AppIcon.png" width="160" alt="Clipboard icon">
+
 A bottom-of-screen clipboard history manager for macOS.
 
 Press ⇧⌘V to open your history, ←/→ or type to pick a clip, Return to paste it into the app you were in, ⌘C to just copy it, ⌘⌫ to delete it.
@@ -56,6 +58,10 @@ Run the Terminal command again, or repeat the browser steps. Each release is a n
 Without the certificate below, every build is a new app to macOS, so it asks for Accessibility again after each `make install`.
 
 While working on the code, `make run` builds and opens the app from `build/` instead, without installing it.
+
+## App icon
+
+Put a PNG at `Resources/AppIcon.png`, ideally square and at least 1024×1024; a non-square image is padded, not stretched. `make install` turns it into the app icon, and the README shows it at the top. Without it the app uses the generic icon.
 
 ## Code-signing certificate (one time)
 
