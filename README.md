@@ -8,56 +8,19 @@ Press ⇧⌘V to open your history, ←/→ or type to pick a clip, Return to pa
 
 ## Install
 
-You need access to this GitHub repository. Ask Brandi.
-
-### With a browser
-
-1. Download `Clipboard.zip` from the [latest release](https://github.com/brandiburnell/clipboard/releases/latest), open it, and drag Clipboard into Applications.
-2. Open Clipboard. macOS says it can't verify the app, because it isn't notarized by Apple. Close the warning, then go to System Settings → Privacy & Security, scroll down, and click **Open Anyway**. (On macOS 14 you can instead right-click the app → Open.)
-3. macOS asks for Accessibility access when Clipboard first opens. Turn Clipboard on in System Settings → Privacy & Security → Accessibility. Clipboard needs it to press ⌘V for you.
-
-### With Terminal
-
-Needs the [GitHub CLI](https://cli.github.com) signed in (`brew install gh`, then `gh auth login`):
-
 ```sh
-gh api repos/brandiburnell/clipboard/contents/scripts/install.sh -H "Accept: application/vnd.github.raw" | sh
+git clone git@github.com:brandiburnell/clipboard.git
+cd clipboard
+make install
 ```
 
-It installs into Applications, skips the Open Anyway step, and starts the app.
+If macOS offers to install the command line developer tools, accept and run the commands again. When Clipboard opens, turn it on in the Accessibility prompt so it can paste for you. It starts at login from then on.
 
-### Updating
+To update: `git pull`, then `make install`. Without the certificate below, macOS asks for Accessibility again after each install.
 
-Run the Terminal command again, or repeat the browser steps. Each release is a new build, so macOS asks for Accessibility again. If pasting stops working after an update, remove Clipboard from the Accessibility list with the − button and turn it back on.
+While working on the code, `make run` builds and opens the app from `build/` without installing it.
 
-### Good to know
-
-- History is kept in `~/Library/Application Support/Clipboard`, unencrypted. Copies that password managers mark as concealed are never saved.
-- "Open at Login" and "Clear History" are in the menu bar icon's menu.
-
-## Build from source
-
-1. Install Apple's Command Line Tools if you don't have them (`xcode-select -p` prints a path if you do). This opens an installer; it takes a few minutes:
-
-   ```sh
-   xcode-select --install
-   ```
-
-2. Clone the repo and install:
-
-   ```sh
-   git clone git@github.com:brandiburnell/clipboard.git
-   cd clipboard
-   make install
-   ```
-
-   `make install` builds Clipboard, puts it in /Applications and opens it. The first launch from there turns on Open at Login. To update later, `git pull` and run `make install` again.
-
-3. Turn Clipboard on when macOS asks for Accessibility access. It needs it to paste into other apps.
-
-Without the certificate below, every build is a new app to macOS, so it asks for Accessibility again after each `make install`.
-
-While working on the code, `make run` builds and opens the app from `build/` instead, without installing it.
+History is kept unencrypted in `~/Library/Application Support/Clipboard`. Copies that password managers mark as concealed are never saved.
 
 ## App icon
 
