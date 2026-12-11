@@ -101,8 +101,8 @@ final class StripController {
     /// Returns whether the key was consumed; anything unhandled falls through to the search field.
     private func handleKey(_ keyCode: Int, command: Bool) -> Bool {
         switch keyCode {
-        case kVK_Delete where command: model.deleteSelection()
-        case kVK_ANSI_C where command: if let item = model.selectedItem { onCopy?(item) }
+        case kVK_Delete where command && !searchHasSelection: model.deleteSelection()
+        case kVK_ANSI_C where command && !searchHasSelection: if let item = model.selectedItem { onCopy?(item) }
         case kVK_LeftArrow: model.moveSelection(by: -1)
         case kVK_RightArrow: model.moveSelection(by: 1)
         case kVK_Escape: hide()
@@ -110,5 +110,9 @@ final class StripController {
         default: return false
         }
         return true
+    }
+
+    private var searchHasSelection: Bool {
+        (panel.firstResponder as? NSTextView).map { $0.selectedRange().length > 0 } ?? false
     }
 }
