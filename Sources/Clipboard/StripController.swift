@@ -33,7 +33,7 @@ final class StripController {
         guard !isShown else { return }
         isShown = true
         // After one of our alerts we are frontmost ourselves, which would make the paste go nowhere.
-        if let front = NSWorkspace.shared.frontmostApplication, front != .current { previousApp = front }
+        if let front = NSWorkspace.shared.frontmostApplication, front.processIdentifier != getpid() { previousApp = front }
         model.reset()
 
         let mouse = NSEvent.mouseLocation
