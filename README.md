@@ -1,10 +1,8 @@
-# Pastey 🥐
+# Pastey
 
 <img width="1500" height="1380" alt="image" src="https://github.com/user-attachments/assets/9514c063-47be-4e7d-b199-7cb53408ea0b" />
 
-A bottom-of-screen clipboard history for macOS.
-
-Press ⇧⌘V to open your history, ←/→ or type to pick a clip, Return to paste it into the app you were in, ⌘C to just copy it, ⌘⌫ to delete it.
+Clipboard history for macOS. Press ⇧⌘V to bring it up.
 
 ## Install
 
@@ -14,24 +12,24 @@ cd clipboard
 make install
 ```
 
-If macOS offers to install the command line developer tools, accept and run the commands again. When Pastey opens, turn it on in the Accessibility prompt so it can paste for you. It starts at login from then on.
+Needs the Xcode Command Line Tools (`xcode-select --install`). Grant Accessibility when prompted so Pastey can paste for you. It starts at login after that.
 
-To update: `git pull`, then `make install`. Without the certificate below, macOS asks for Accessibility again after each install.
+To update, `git pull && make install`.
 
-While working on the code, `make run` builds and opens the app from `build/` without installing it.
+## Usage
 
-History is kept unencrypted in `~/Library/Application Support/Pastey`. Copies that password managers mark as concealed are never saved.
+| Key | |
+|---|---|
+| ⇧⌘V | Open / close |
+| ← → or type | Pick a clip |
+| Return | Paste into the previous app |
+| ⌘C | Copy without pasting |
+| ⌘⌫ | Delete |
 
-## App icon
+## Development
 
-Put a PNG at `Resources/AppIcon.png`, ideally square and at least 1024×1024; a non-square image is padded, not stretched. `make install` turns it into the app icon, and the README shows it at the top. Without it the app uses the generic icon.
+`make run` builds and launches from `build/` without installing.
 
-## Code-signing certificate (one time)
+Builds are ad-hoc signed, so macOS asks for Accessibility again after each rebuild. To avoid that, create a self-signed code-signing certificate named `Pastey Dev` in Keychain Access (Certificate Assistant → Create a Certificate). The Makefile uses it automatically.
 
-macOS (TCC) ties the Accessibility grant to the app's code signature. Without a certificate, `make` signs ad-hoc, which produces a new signature every build, so the grant is lost each time. A stable self-signed identity keeps it.
-
-1. Open Keychain Access → Certificate Assistant → Create a Certificate…
-2. Name: `Pastey Dev`, Identity Type: Self-Signed Root, Certificate Type: Code Signing.
-3. Create it, then `make install`.
-
-If the grant gets stuck, remove Pastey from System Settings → Privacy & Security → Accessibility and re-add it.
+History lives in `~/Library/Application Support/Pastey`.
