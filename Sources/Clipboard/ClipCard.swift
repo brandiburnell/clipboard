@@ -34,7 +34,9 @@ struct ClipCard: View {
                 Text(item.kind.rawValue.capitalized).font(.system(size: 10)).opacity(0.8)
             }
             Spacer(minLength: 4)
-            Text(Self.age(of: item.copiedAt)).font(.system(size: 10)).opacity(0.8)
+            TimelineView(.everyMinute) { _ in
+                Text(Self.age(of: item.copiedAt)).font(.system(size: 10)).opacity(0.8)
+            }
         }
         .foregroundStyle(.white)
         .padding(.horizontal, 10)
