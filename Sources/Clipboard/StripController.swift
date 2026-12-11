@@ -53,8 +53,9 @@ final class StripController {
         installMonitors()
     }
 
-    func hide() {
-        guard isShown else { return }
+    /// `completion` runs once the panel is off screen and no longer key.
+    func hide(then completion: (() -> Void)? = nil) {
+        guard isShown else { completion?(); return }
         isShown = false
         removeMonitors()
         let target = panel.frame.offsetBy(dx: 0, dy: -40)
@@ -68,6 +69,7 @@ final class StripController {
                 // A re-show during the fade-out must not be cancelled by this late orderOut.
                 guard let self, !self.isShown else { return }
                 self.panel.orderOut(nil)
+                completion?()
             }
         })
     }
