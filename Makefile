@@ -14,6 +14,7 @@ app:
 	mkdir -p $(APP)/Contents/MacOS
 	cp "$(BIN)" $(APP)/Contents/MacOS/Clipboard
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
+	@if [ -f Resources/AppIcon.png ]; then mkdir -p $(APP)/Contents/Resources && scripts/make-icon.sh Resources/AppIcon.png $(APP)/Contents/Resources/AppIcon.icns; fi
 	@if [ -n "$(VERSION)" ]; then plutil -replace CFBundleShortVersionString -string "$(VERSION)" $(APP)/Contents/Info.plist; fi
 	@if security find-certificate -c "$(IDENTITY)" >/dev/null 2>&1; then \
 		codesign --force --sign "$(IDENTITY)" $(APP); \
