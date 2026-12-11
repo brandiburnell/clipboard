@@ -1,4 +1,4 @@
-# Pastey
+# pastey
 
 <img width="1500" height="1380" alt="image" src="https://github.com/user-attachments/assets/9514c063-47be-4e7d-b199-7cb53408ea0b" />
 
