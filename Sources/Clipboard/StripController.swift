@@ -1,0 +1,108 @@
+import AppKit
+import Carbon.HIToolbox
+
+@MainActor
+final class StripController {
+    let model: StripModel
+    /// App that was frontmost before the strip opened; the paste target.
+    private(set) var previousApp: NSRunningApplication?
+    var onActivate: ((ClipItem) -> Void)? {
+        get { model.onActivate }
+        set { model.onActivate = newValue }
+    }
+
+    private lazy var panel = StripPanel(rootView: StripView(model: model))
+    private var isShown = false
+    private var keyMonitor: Any?
+    private var mouseMonitor: Any?
+    private var resignObserver: NSObjectProtocol?
+
+    private let height: CGFloat = 290
+    private let margin: CGFloat = 12
+
+    init(store: ClipStore) {
+        model = StripModel(store: store)
+    }
+
+    func toggle() {
+        isShown ? hide() : show()
+    }
+
+    func show() {
+        guard !isShown else { return }
+        isShown = true
+        previousApp = NSWorkspace.shared.frontmostApplication
+        model.reset()
+
+        let mouse = NSEvent.mouseLocation
+        let screen = NSScreen.screens.first { NSMouseInRect(mouse, $0.frame, false) } ?? NSScreen.main
+        guard let visible = screen?.visibleFrame else { return }
+        let target = NSRect(x: visible.minX + margin, y: visible.minY + margin,
+                            width: visible.width - margin * 2, height: height)
+
+        panel.setFrame(target.offsetBy(dx: 0, dy: -40), display: false)
+        panel.alphaValue = 0
+        panel.makeKeyAndOrderFront(nil)
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.2
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            panel.animator().setFrame(target, display: true)
+            panel.animator().alphaValue = 1
+        }
+        installMonitors()
+    }
+
+    func hide() {
+        guard isShown else { return }
+        isShown = false
+        removeMonitors()
+        let target = panel.frame.offsetBy(dx: 0, dy: -40)
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = 0.15
+            context.timingFunction = CAMediaTimingFunction(name: .easeIn)
+            panel.animator().setFrame(target, display: true)
+            panel.animator().alphaValue = 0
+        }, completionHandler: { [weak self] in
+            MainActor.assumeIsolated {
+                // A re-show during the fade-out must not be cancelled by this late orderOut.
+                guard let self, !self.isShown else { return }
+                self.panel.orderOut(nil)
+            }
+        })
+    }
+
+    private func installMonitors() {
+        keyMonitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            let keyCode = Int(event.keyCode)
+            return MainActor.assumeIsolated { self?.handleKey(keyCode) ?? false } ? nil : event
+        }
+        mouseMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
+            MainActor.assumeIsolated { self?.hide() }
+        }
+        resignObserver = NotificationCenter.default.addObserver(
+            forName: NSWindow.didResignKeyNotification, object: panel, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.hide() }
+        }
+    }
+
+    private func removeMonitors() {
+        [keyMonitor, mouseMonitor].compactMap { $0 }.forEach(NSEvent.removeMonitor)
+        keyMonitor = nil
+        mouseMonitor = nil
+        if let resignObserver { NotificationCenter.default.removeObserver(resignObserver) }
+        resignObserver = nil
+    }
+
+    /// Returns whether the key was consumed; anything unhandled falls through to the search field.
+    private func handleKey(_ keyCode: Int) -> Bool {
+        switch keyCode {
+        case kVK_LeftArrow: model.moveSelection(by: -1)
+        case kVK_RightArrow: model.moveSelection(by: 1)
+        case kVK_Escape: hide()
+        case kVK_Return, kVK_ANSI_KeypadEnter: model.activateSelection()
+        default: return false
+        }
+        return true
+    }
+}
