@@ -1,5 +1,6 @@
 import AppKit
 import Carbon.HIToolbox
+import ServiceManagement
 
 @main
 @MainActor
@@ -66,6 +67,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         sender.state = soundOn ? .on : .off
     }
 
+    @objc private func toggleLaunchAtLogin(_ sender: NSMenuItem) {
+        let service = SMAppService.mainApp
+        do {
+            if service.status == .enabled { try service.unregister() } else { try service.register() }
+        } catch {
+            NSApp.activate()
+            NSAlert(error: error).runModal()
+        }
+        if service.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
+        sender.state = service.status == .enabled ? .on : .off
+    }
+
     private func playCopySound() {
         guard soundOn, let copySound else { return }
         copySound.stop()
@@ -106,6 +119,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         sound.target = self
         sound.state = soundOn ? .on : .off
         menu.addItem(sound)
+        let login = NSMenuItem(title: "Open at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
+        login.target = self
+        login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        menu.addItem(login)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Clipboard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         item.menu = menu
