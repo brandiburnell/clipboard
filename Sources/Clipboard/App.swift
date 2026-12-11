@@ -33,6 +33,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         monitor.start()
         statusItem = makeStatusItem()
         statusItem?.isVisible = !UserDefaults.standard.bool(forKey: "hideMenuBarIcon")
+        // Start at login by default, but only for an installed copy, so `make run` builds don't register.
+        if !UserDefaults.standard.bool(forKey: "configuredLoginItem"),
+           Bundle.main.bundleURL.deletingLastPathComponent().path == "/Applications" {
+            UserDefaults.standard.set(true, forKey: "configuredLoginItem")
+            try? SMAppService.mainApp.register()
+        }
         if !UserDefaults.standard.bool(forKey: "askedForAccessibility") {
             UserDefaults.standard.set(true, forKey: "askedForAccessibility")
             Paster.ensureAccessibility()
