@@ -32,6 +32,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         monitor.start()
         statusItem = makeStatusItem()
+        statusItem?.isVisible = !UserDefaults.standard.bool(forKey: "hideMenuBarIcon")
         if !UserDefaults.standard.bool(forKey: "askedForAccessibility") {
             UserDefaults.standard.set(true, forKey: "askedForAccessibility")
             Paster.ensureAccessibility()
@@ -45,6 +46,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hotKey = HotKey(keyCode: kVK_ANSI_V, modifiers: cmdKey | shiftKey) { [weak self] in
             MainActor.assumeIsolated { self?.strip.toggle() }
         }
+    }
+
+    // With the icon hidden, opening the app again (Finder, Spotlight, `open`) is the only way back to the menu.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        UserDefaults.standard.set(false, forKey: "hideMenuBarIcon")
+        statusItem?.isVisible = true
+        return false
+    }
+
+    @objc private func hideMenuBarIcon() {
+        NSApp.activate()
+        let alert = NSAlert()
+        alert.messageText = "Hide the menu bar icon?"
+        alert.informativeText = "⇧⌘V still opens your history. To get the icon back, open Clipboard again from Applications or Spotlight."
+        alert.addButton(withTitle: "Hide")
+        alert.addButton(withTitle: "Cancel")
+        guard alert.runModal() == .alertFirstButtonReturn else { return }
+        UserDefaults.standard.set(true, forKey: "hideMenuBarIcon")
+        statusItem?.isVisible = false
     }
 
     @objc private func showStrip() {
@@ -128,6 +148,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let login = NSMenuItem(title: "Open at Login", action: #selector(toggleLaunchAtLogin), keyEquivalent: "")
         login.target = self
         menu.addItem(login)
+        let hide = NSMenuItem(title: "Hide Menu Bar Icon", action: #selector(hideMenuBarIcon), keyEquivalent: "")
+        hide.target = self
+        menu.addItem(hide)
         menu.addItem(.separator())
         menu.addItem(NSMenuItem(title: "Quit Clipboard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         item.menu = menu
