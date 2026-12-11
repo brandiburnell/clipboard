@@ -31,7 +31,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
         monitor.start()
         statusItem = makeStatusItem()
-        Paster.ensureAccessibility()
+        if !UserDefaults.standard.bool(forKey: "askedForAccessibility") {
+            UserDefaults.standard.set(true, forKey: "askedForAccessibility")
+            Paster.ensureAccessibility()
+        }
         strip.onActivate = { [weak self] item in self?.paste(item) }
         strip.onCopy = { [weak self] item in
             self?.copy(item)
@@ -72,6 +75,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func paste(_ item: ClipItem) {
         // ⌘V sent while the strip is still key would land in the search field, so wait for it to close.
         copy(item) { [weak self] in
+            // Without the grant the keystroke is silently dropped; the clip is still copied for a manual ⌘V.
+            guard Paster.ensureAccessibility() else { return }
             self?.strip.previousApp?.activate()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
                 MainActor.assumeIsolated { Paster.sendPasteKeystroke() }
