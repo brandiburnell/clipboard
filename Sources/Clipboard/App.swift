@@ -51,7 +51,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @objc private func clearHistory() {
-        store.clear()
+        // An accessory app's alert opens behind the frontmost app unless we activate first.
+        NSApp.activate()
+        let alert = NSAlert()
+        alert.messageText = "Clear clipboard history?"
+        alert.informativeText = "Every saved clip will be deleted. This can't be undone."
+        alert.addButton(withTitle: "Clear").hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel")
+        if alert.runModal() == .alertFirstButtonReturn { store.clear() }
     }
 
     @objc private func toggleSound(_ sender: NSMenuItem) {
