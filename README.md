@@ -23,7 +23,7 @@ To update, `git pull && make install`.
 
 | Key | |
 |---|---|
-| ⇧⌘V | Open / close |
+| ⇧⌘V | Open / close (change it under Change Shortcut… in the menu bar) |
 | ← → or type | Pick a clip |
 | Return | Paste into the previous app |
 | ⌘C | Copy without pasting |

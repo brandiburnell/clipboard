@@ -13,6 +13,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private lazy var strip = StripController(store: store)
     private var statusItem: NSStatusItem?
     private var hotKey: HotKey?
+    private var showItem: NSMenuItem?
+    private let recorder = ShortcutRecorder()
     // Private system sound, so it can vanish in an OS update; Tink is the public fallback.
     private let copySound = NSSound(contentsOfFile: "/System/Library/Components/CoreAudio.component/Contents/SharedSupport/SystemSounds/dock/poof item off dock.aif", byReference: true)
         ?? NSSound(named: "Tink")
@@ -49,9 +51,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             self?.playCopySound()
         }
         monitor.onRecord = { [weak self] in self?.playCopySound() }
-        hotKey = HotKey(keyCode: kVK_ANSI_V, modifiers: cmdKey | shiftKey) { [weak self] in
+        let shortcut = Shortcut.saved
+        if !register(shortcut) {
+            showAlert("Pastey couldn't use \(shortcut.displayName)",
+                      "macOS refused it, usually because something else uses it. Pick another with Change Shortcut… in the menu bar icon's menu.")
+        }
+    }
+
+    @discardableResult
+    private func register(_ shortcut: Shortcut) -> Bool {
+        hotKey = nil
+        hotKey = HotKey(keyCode: shortcut.keyCode, modifiers: shortcut.modifiers) { [weak self] in
             MainActor.assumeIsolated { self?.strip.toggle() }
         }
+        guard hotKey != nil else { return false }
+        showItem?.keyEquivalent = shortcut.menuKey
+        showItem?.keyEquivalentModifierMask = shortcut.menuModifiers
+        return true
+    }
+
+    @objc private func changeShortcut() {
+        let previous = Shortcut.saved
+        // Unregister first, or pressing the current shortcut would open the strip instead of being recorded.
+        hotKey = nil
+        recorder.onFinish = { [weak self] shortcut in
+            guard let self else { return }
+            if let shortcut, self.register(shortcut) {
+                Shortcut.saved = shortcut
+                return
+            }
+            self.register(previous)
+            if let shortcut {
+                self.showAlert("Pastey couldn't use \(shortcut.displayName)", "macOS refused it, usually because something else uses it. Pastey kept \(previous.displayName).")
+            }
+        }
+        recorder.show(current: previous)
+    }
+
+    private func showAlert(_ message: String, _ info: String) {
+        NSApp.activate()
+        let alert = NSAlert()
+        alert.messageText = message
+        alert.informativeText = info
+        alert.runModal()
     }
 
     // With the icon hidden, opening the app again (Finder, Spotlight, `open`) is the only way back to the menu.
@@ -65,7 +107,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate()
         let alert = NSAlert()
         alert.messageText = "Hide the menu bar icon?"
-        alert.informativeText = "⇧⌘V still opens your history. To get the icon back, open Pastey again from Applications or Spotlight."
+        alert.informativeText = "\(Shortcut.saved.displayName) still opens your history. To get the icon back, open Pastey again from Applications or Spotlight."
         alert.addButton(withTitle: "Hide")
         alert.addButton(withTitle: "Cancel")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -140,10 +182,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Pastey")
         let menu = NSMenu()
         menu.delegate = self
-        let show = NSMenuItem(title: "Show Pastey", action: #selector(showStrip), keyEquivalent: "v")
-        show.keyEquivalentModifierMask = [.command, .shift]
+        let show = NSMenuItem(title: "Show Pastey", action: #selector(showStrip), keyEquivalent: "")
         show.target = self
         menu.addItem(show)
+        showItem = show
+        let change = NSMenuItem(title: "Change Shortcut…", action: #selector(changeShortcut), keyEquivalent: "")
+        change.target = self
+        menu.addItem(change)
         let clear = NSMenuItem(title: "Clear History", action: #selector(clearHistory), keyEquivalent: "")
         clear.target = self
         menu.addItem(clear)
