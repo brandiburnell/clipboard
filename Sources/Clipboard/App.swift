@@ -62,19 +62,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         copySound.play()
     }
 
-    private func copy(_ item: ClipItem) {
+    private func copy(_ item: ClipItem, then completion: (() -> Void)? = nil) {
         Paster.copy(item, store: store)
         monitor.skipCurrentChange()
         store.bump(item)
-        strip.hide()
+        strip.hide(then: completion)
     }
 
     private func paste(_ item: ClipItem) {
-        copy(item)
-        strip.previousApp?.activate()
-        // Give the target app a moment to become key again before it receives ⌘V.
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
-            MainActor.assumeIsolated { Paster.sendPasteKeystroke() }
+        // ⌘V sent while the strip is still key would land in the search field, so wait for it to close.
+        copy(item) { [weak self] in
+            self?.strip.previousApp?.activate()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                MainActor.assumeIsolated { Paster.sendPasteKeystroke() }
+            }
         }
     }
 
