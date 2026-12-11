@@ -52,6 +52,8 @@ final class ClipboardMonitor {
             store.add(makeItem(.file, text: urls.map(\.path).joined(separator: "\n")))
         } else if let string = pasteboard.string(forType: .string),
                   !string.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            // history.json is rewritten on every copy, so one huge copy would slow every later save.
+            guard string.utf8.count <= 1_000_000 else { return }
             store.add(makeItem(.text, text: string))
         } else if let png = pngData(), let file = store.saveImage(png) {
             store.add(makeItem(.image, imageFile: file))
