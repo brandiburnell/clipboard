@@ -39,6 +39,8 @@ Run the Terminal command again, or repeat the browser steps. Each release is a n
 make run
 ```
 
+To keep it running like a normal app, `make install` builds it, puts it in /Applications and opens it. The first launch from there turns on Open at Login.
+
 Requires the Xcode Command Line Tools. On first launch macOS asks for Accessibility permission, which Clipboard needs to paste into other apps.
 
 ## Code-signing certificate (one time)
