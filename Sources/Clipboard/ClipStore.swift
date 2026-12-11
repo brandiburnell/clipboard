@@ -5,6 +5,8 @@ final class ClipStore: ObservableObject {
     @Published private(set) var items: [ClipItem] = []
 
     private let maxItems = 500
+    // Images are kept at full size on disk, so they get a much tighter cap than text.
+    private let maxImages = 50
     private let dir: URL
     private let imageCache = NSCache<NSString, NSImage>()
     private var indexURL: URL { dir.appendingPathComponent("history.json") }
@@ -30,11 +32,15 @@ final class ClipStore: ObservableObject {
             items.insert(item, at: 0)
         }
         while items.count > maxItems { removeFiles(of: items.removeLast()) }
+        for old in items.filter({ $0.kind == .image }).dropFirst(maxImages) {
+            items.removeAll { $0.id == old.id }
+            removeFiles(of: old)
+        }
         save()
     }
 
     func bump(_ item: ClipItem) {
-        guard let index = items.firstIndex(of: item) else { return }
+        guard let index = items.firstIndex(where: { $0.id == item.id }) else { return }
         var moved = items.remove(at: index)
         moved.copiedAt = Date()
         items.insert(moved, at: 0)
