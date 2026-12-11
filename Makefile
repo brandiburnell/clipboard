@@ -1,6 +1,6 @@
-APP := build/Clipboard.app
-IDENTITY := Clipboard Dev
-BIN = $$(swift build -c release --show-bin-path)/Clipboard
+APP := build/Pastey.app
+IDENTITY := Pastey Dev
+BIN = $$(swift build -c release --show-bin-path)/Pastey
 
 .PHONY: build bundle app run install quit clean
 
@@ -11,7 +11,7 @@ bundle: build app
 
 app:
 	mkdir -p $(APP)/Contents/MacOS
-	cp "$(BIN)" $(APP)/Contents/MacOS/Clipboard
+	cp "$(BIN)" $(APP)/Contents/MacOS/Pastey
 	cp Resources/Info.plist $(APP)/Contents/Info.plist
 	@if [ -f Resources/AppIcon.png ]; then mkdir -p $(APP)/Contents/Resources && scripts/make-icon.sh Resources/AppIcon.png $(APP)/Contents/Resources/AppIcon.icns; fi
 	@if security find-certificate -c "$(IDENTITY)" >/dev/null 2>&1; then \
@@ -25,16 +25,19 @@ run: bundle quit
 	open $(APP)
 
 install: bundle quit
-	rm -rf /Applications/Clipboard.app
+	@# Remove the copy from before the rename, but only if it is ours.
+	@if [ "$$(defaults read /Applications/Clipboard.app/Contents/Info CFBundleIdentifier 2>/dev/null)" = dev.brandi.clipboard ]; then \
+		pkill -x Clipboard || true; rm -rf /Applications/Clipboard.app; fi
+	rm -rf /Applications/Pastey.app
 	cp -R $(APP) /Applications/
 	@# An ad-hoc build has a new signature, which leaves the old Accessibility grant stale.
-	@if codesign -dv /Applications/Clipboard.app 2>&1 | grep -q Signature=adhoc; then tccutil reset Accessibility dev.brandi.clipboard >/dev/null; fi
-	open /Applications/Clipboard.app
+	@if codesign -dv /Applications/Pastey.app 2>&1 | grep -q Signature=adhoc; then tccutil reset Accessibility dev.brandi.pastey >/dev/null; fi
+	open /Applications/Pastey.app
 
 quit:
-	pkill -x Clipboard || true
+	pkill -x Pastey || true
 	@# open fails with -600 if the old instance hasn't finished quitting yet.
-	@while pgrep -x Clipboard >/dev/null; do sleep 0.1; done
+	@while pgrep -x Pastey >/dev/null; do sleep 0.1; done
 
 clean:
 	rm -rf .build build

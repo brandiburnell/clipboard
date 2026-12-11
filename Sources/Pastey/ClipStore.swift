@@ -13,8 +13,14 @@ final class ClipStore: ObservableObject {
     var imagesDir: URL { dir.appendingPathComponent("images", isDirectory: true) }
 
     init() {
-        dir = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("Clipboard", isDirectory: true)
+        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        dir = support.appendingPathComponent("Pastey", isDirectory: true)
+        // Carry history over from before the rename; checking for history.json avoids adopting another app's "Clipboard" folder.
+        let old = support.appendingPathComponent("Clipboard", isDirectory: true)
+        if !FileManager.default.fileExists(atPath: dir.path),
+           FileManager.default.fileExists(atPath: old.appendingPathComponent("history.json").path) {
+            try? FileManager.default.moveItem(at: old, to: dir)
+        }
         try? FileManager.default.createDirectory(at: imagesDir, withIntermediateDirectories: true)
         if let data = try? Data(contentsOf: indexURL),
            let decoded = try? JSONDecoder().decode([ClipItem].self, from: data) {

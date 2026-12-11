@@ -65,7 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         NSApp.activate()
         let alert = NSAlert()
         alert.messageText = "Hide the menu bar icon?"
-        alert.informativeText = "⇧⌘V still opens your history. To get the icon back, open Clipboard again from Applications or Spotlight."
+        alert.informativeText = "⇧⌘V still opens your history. To get the icon back, open Pastey again from Applications or Spotlight."
         alert.addButton(withTitle: "Hide")
         alert.addButton(withTitle: "Cancel")
         guard alert.runModal() == .alertFirstButtonReturn else { return }
@@ -137,10 +137,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     private func makeStatusItem() -> NSStatusItem {
         let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Clipboard")
+        item.button?.image = NSImage(systemSymbolName: "doc.on.clipboard", accessibilityDescription: "Pastey")
         let menu = NSMenu()
         menu.delegate = self
-        let show = NSMenuItem(title: "Show Clipboard", action: #selector(showStrip), keyEquivalent: "v")
+        let show = NSMenuItem(title: "Show Pastey", action: #selector(showStrip), keyEquivalent: "v")
         show.keyEquivalentModifierMask = [.command, .shift]
         show.target = self
         menu.addItem(show)
@@ -158,7 +158,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hide.target = self
         menu.addItem(hide)
         menu.addItem(.separator())
-        menu.addItem(NSMenuItem(title: "Quit Clipboard", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        menu.addItem(NSMenuItem(title: "Quit Pastey", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         item.menu = menu
         return item
     }
