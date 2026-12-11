@@ -2,9 +2,9 @@
 import PackageDescription
 
 let package = Package(
-    name: "Clipboard",
+    name: "Pastey",
     platforms: [.macOS(.v14)],
     targets: [
-        .executableTarget(name: "Clipboard", path: "Sources/Clipboard")
+        .executableTarget(name: "Pastey", path: "Sources/Pastey")
     ]
 )
