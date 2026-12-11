@@ -1,6 +1,9 @@
 # pastey
 
 <img width="1500" height="1380" alt="image" src="https://github.com/user-attachments/assets/9514c063-47be-4e7d-b199-7cb53408ea0b" />
+<img width="600" height="604" alt="image" src="https://github.com/user-attachments/assets/e377e352-a56a-4c8a-9e02-e36d5711487b" />
+<img width="1500" height="1261" alt="image" src="https://github.com/user-attachments/assets/4dbbbc63-966f-43fa-9716-6210896941a3" />
+
 
 Clipboard history for macOS. Press ⇧⌘V to bring it up.
 
