@@ -7,9 +7,8 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
 # The repo is private, so an unauthenticated download only works if it is made public.
-if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    gh release download --repo "$REPO" --pattern Clipboard.zip --dir "$tmp"
-elif ! curl -fsSL -o "$tmp/Clipboard.zip" "https://github.com/$REPO/releases/latest/download/Clipboard.zip"; then
+if ! { command -v gh >/dev/null 2>&1 && gh release download --repo "$REPO" --pattern Clipboard.zip --dir "$tmp" 2>/dev/null; } &&
+    ! curl -fsSL -o "$tmp/Clipboard.zip" "https://github.com/$REPO/releases/latest/download/Clipboard.zip"; then
     echo "Could not download Clipboard. Install the GitHub CLI (brew install gh), run 'gh auth login'," >&2
     echo "make sure you can see github.com/$REPO, then run this again." >&2
     exit 1

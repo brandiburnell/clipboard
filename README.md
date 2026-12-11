@@ -11,8 +11,8 @@ You need access to this GitHub repository. Ask Brandi.
 ### With a browser
 
 1. Download `Clipboard.zip` from the [latest release](https://github.com/brandiburnell/clipboard/releases/latest), open it, and drag Clipboard into Applications.
-2. Open Clipboard. macOS says it can't verify the app, because it isn't notarized by Apple. Click Done, then go to System Settings → Privacy & Security, scroll down, and click **Open Anyway**. (On macOS 14 you can instead right-click the app → Open.)
-3. The first time you paste, macOS asks for Accessibility access. Turn Clipboard on in System Settings → Privacy & Security → Accessibility. Clipboard needs it to press ⌘V for you.
+2. Open Clipboard. macOS says it can't verify the app, because it isn't notarized by Apple. Close the warning, then go to System Settings → Privacy & Security, scroll down, and click **Open Anyway**. (On macOS 14 you can instead right-click the app → Open.)
+3. macOS asks for Accessibility access when Clipboard first opens. Turn Clipboard on in System Settings → Privacy & Security → Accessibility. Clipboard needs it to press ⌘V for you.
 
 ### With Terminal
 
