@@ -31,9 +31,9 @@ struct Shortcut: Codable, Equatable {
         if flags.contains(.command) { modifiers |= cmdKey }
         if flags.contains(.option) { modifiers |= optionKey }
         if flags.contains(.control) { modifiers |= controlKey }
-        // Without ⌘, ⌥ or ⌃ the shortcut would swallow ordinary typing in every app.
-        guard modifiers != 0 else { return nil }
         if flags.contains(.shift) { modifiers |= shiftKey }
+        // Plain ⌥ or ⇧ combos type characters, and plain ⌘ ones (⌘V, ⌘C…) belong to every app.
+        guard modifiers & (cmdKey | controlKey) != 0, modifiers != cmdKey else { return nil }
 
         let key: String
         if Int(event.keyCode) == kVK_Space {
@@ -41,7 +41,7 @@ struct Shortcut: Codable, Equatable {
         } else {
             // Arrows and function keys come through as private-use characters that can't be shown.
             guard let chars = event.charactersIgnoringModifiers?.lowercased(), chars.count == 1,
-                  let scalar = chars.unicodeScalars.first, scalar.value >= 0x21, scalar.value < 0xF700 else { return nil }
+                  let scalar = chars.unicodeScalars.first, scalar.value >= 0x21, scalar.value != 0x7F, scalar.value < 0xF700 else { return nil }
             key = chars
         }
         self.init(keyCode: Int(event.keyCode), modifiers: modifiers, key: key)
@@ -79,6 +79,7 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
     private var monitor: Any?
 
     func show(current shortcut: Shortcut) {
+        guard monitor == nil else { return window.makeKeyAndOrderFront(nil) }
         current.stringValue = shortcut.displayName
         NSApp.activate()
         window.center()
@@ -114,7 +115,7 @@ final class ShortcutRecorder: NSObject, NSWindowDelegate {
     private func makeWindow() -> NSWindow {
         let title = NSTextField(labelWithString: "Press a new shortcut to open Pastey")
         current.font = .systemFont(ofSize: 24, weight: .semibold)
-        let hint = NSTextField(labelWithString: "Use ⌘, ⌥ or ⌃ with a key. Esc cancels.")
+        let hint = NSTextField(labelWithString: "Use ⌃, or ⌘ with ⇧, ⌥ or ⌃, plus a key. Esc cancels.")
         hint.textColor = .secondaryLabelColor
         hint.font = .systemFont(ofSize: 11)
         let reset = NSButton(title: "Reset to \(Shortcut.standard.displayName)", target: self, action: #selector(reset))

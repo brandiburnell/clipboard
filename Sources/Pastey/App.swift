@@ -53,8 +53,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         monitor.onRecord = { [weak self] in self?.playCopySound() }
         let shortcut = Shortcut.saved
         if !register(shortcut) {
-            showAlert("\(shortcut.displayName) is already in use",
-                      "Another app has this shortcut. Pick a different one with Change Shortcut… in the menu bar icon's menu.")
+            showAlert("Pastey couldn't use \(shortcut.displayName)",
+                      "macOS refused it, usually because something else uses it. Pick another with Change Shortcut… in the menu bar icon's menu.")
         }
     }
 
@@ -64,9 +64,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         hotKey = HotKey(keyCode: shortcut.keyCode, modifiers: shortcut.modifiers) { [weak self] in
             MainActor.assumeIsolated { self?.strip.toggle() }
         }
+        guard hotKey != nil else { return false }
         showItem?.keyEquivalent = shortcut.menuKey
         showItem?.keyEquivalentModifierMask = shortcut.menuModifiers
-        return hotKey != nil
+        return true
     }
 
     @objc private func changeShortcut() {
@@ -81,7 +82,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             }
             self.register(previous)
             if let shortcut {
-                self.showAlert("\(shortcut.displayName) is already in use", "Another app has this shortcut. Pastey kept \(previous.displayName).")
+                self.showAlert("Pastey couldn't use \(shortcut.displayName)", "macOS refused it, usually because something else uses it. Pastey kept \(previous.displayName).")
             }
         }
         recorder.show(current: previous)
