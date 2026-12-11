@@ -3,7 +3,7 @@ IDENTITY := Clipboard Dev
 ARCHS := arm64 x86_64
 BIN = $$(swift build -c release --show-bin-path)/Clipboard
 
-.PHONY: build bundle app universal zip run clean
+.PHONY: build bundle app universal zip run install quit clean
 
 build:
 	swift build -c release
@@ -33,11 +33,20 @@ zip: universal
 	rm -f build/Clipboard.zip
 	ditto -c -k --keepParent $(APP) build/Clipboard.zip
 
-run: bundle
+run: bundle quit
+	open $(APP)
+
+install: bundle quit
+	rm -rf /Applications/Clipboard.app
+	cp -R $(APP) /Applications/
+	@# An ad-hoc build has a new signature, which leaves the old Accessibility grant stale.
+	@if codesign -dv /Applications/Clipboard.app 2>&1 | grep -q Signature=adhoc; then tccutil reset Accessibility dev.brandi.clipboard >/dev/null; fi
+	open /Applications/Clipboard.app
+
+quit:
 	pkill -x Clipboard || true
 	@# open fails with -600 if the old instance hasn't finished quitting yet.
 	@while pgrep -x Clipboard >/dev/null; do sleep 0.1; done
-	open $(APP)
 
 clean:
 	rm -rf .build build
