@@ -31,7 +31,8 @@ install: bundle quit
 	rm -rf /Applications/Pastey.app
 	cp -R $(APP) /Applications/
 	@# An ad-hoc build has a new signature, which leaves the old Accessibility grant stale.
-	@if codesign -dv /Applications/Pastey.app 2>&1 | grep -q Signature=adhoc; then tccutil reset Accessibility dev.brandi.pastey >/dev/null; fi
+	@# tccutil errors when macOS has never seen the app (first install); nothing to reset then.
+	@if codesign -dv /Applications/Pastey.app 2>&1 | grep -q Signature=adhoc; then tccutil reset Accessibility dev.brandi.pastey >/dev/null 2>&1 || true; fi
 	open /Applications/Pastey.app
 
 quit:
