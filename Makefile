@@ -18,7 +18,7 @@ app:
 		codesign --force --sign "$(IDENTITY)" $(APP); \
 	else \
 		codesign --force --sign - $(APP); \
-		echo "warning: no '$(IDENTITY)' certificate, signed ad-hoc. Ad-hoc signatures change every build, so macOS will re-ask for Accessibility each time. See README: Development."; \
+		echo "note: signed ad-hoc, so macOS will ask for Accessibility again after updates (see README: Development)."; \
 	fi
 
 run: bundle quit
