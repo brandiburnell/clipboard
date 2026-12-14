@@ -10,7 +10,7 @@ Clipboard history for macOS. Press ⇧⌘V to bring it up.
 ## Install
 
 ```sh
-git clone git@github.com:brandiburnell/clipboard.git
+git clone https://github.com/brandiburnell/clipboard.git
 cd clipboard
 make install
 ```
